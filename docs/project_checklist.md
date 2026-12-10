@@ -10,17 +10,17 @@
 
 ### Phase 2 – Graphics and Memory
 
-- [ ] Module 4 – Sprites
-- [ ] Module 5 – Frame Buffer
-- [ ] Module 6 – Camera and Scrolling
+- [x] Module 4 – Sprites
+- [x] Module 5 – Frame Buffer
+- [x] Module 6 – Camera and Scrolling
 
 ### Phase 4 – Game Logic
 
-- [ ] Module 13 – Score, Health, Lives and HUD
+- [x] Module 13 – Score, Health, Lives and HUD
 
 ### Phase 5 – Integration
 
-- [ ] Module 14 – Game States, Screens and Menus
+- [x] Module 14 – Game States, Screens and Menus
 
 ---
 
