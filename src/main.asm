@@ -7,7 +7,7 @@
 ;           Single flat org 100h image; every module below is %included here.
 ;
 ; MODULE MAP (include order matters: data first, then code)
-;   constants.inc            equates only (no bytes emitted)
+;   const.inc                equates only (no bytes emitted)
 ;   data/*                   variables, enemy table, level buffers, sprites, font
 ;   entry.asm                start, main loop, exit
 ;   system/*                 keyboard, timer, sound (hardware layer)
@@ -20,12 +20,12 @@ org 100h
 
 jmp     start
 
-%include "constants.inc"
+%include "const.inc"
 
 ; ---- Data ------------------------------------------------------------------
-%include "data/variables.inc"
+%include "data/vars.inc"
 %include "data/enemies.inc"
-%include "data/level_data.inc"
+%include "data/lvldata.inc"
 %include "data/sprites.inc"
 %include "data/font.inc"
 
@@ -38,12 +38,12 @@ jmp     start
 %include "system/sound.asm"
 
 ; ---- Game logic ------------------------------------------------------------
-%include "game/level_build.asm"
+%include "game/lvlbuild.asm"
 %include "game/session.asm"
 
 ; ---- Graphics --------------------------------------------------------------
 %include "gfx/video.asm"
-%include "gfx/primitives.asm"
+%include "gfx/prims.asm"
 %include "gfx/text.asm"
 
 ; ---- Game logic (continued) ------------------------------------------------
