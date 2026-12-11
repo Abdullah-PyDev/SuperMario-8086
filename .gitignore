@@ -1,8 +1,4 @@
-*.com
-*.exe
-*.obj
-*.o
+nasm.exe
 *.lst
-*.map
 *.bak
-build/
+COMMIT_PLAN.md

@@ -1,4 +1,9 @@
 @echo off
-if not exist build mkdir build
-nasm -f bin -i src\ src\main.asm -o build\mario.com -l build\mario.lst
-if errorlevel 1 (echo BUILD FAILED) else (echo Built build\mario.com)
+rem Assemble the Super Mario Engine into MARIO.COM (NASM must be on PATH)
+nasm -f bin mario.asm -o MARIO.COM -w+all
+if errorlevel 1 goto fail
+echo Built MARIO.COM - run it from DOSBox.
+goto end
+:fail
+echo BUILD FAILED
+:end
