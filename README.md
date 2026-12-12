@@ -55,9 +55,11 @@ There are no libraries and no C runtime. The program talks to the hardware direc
  
 <details>
 <summary>More screenshots</summary>
- 
+
 ![Super Mario](docs/screenshots/03-super-mario.png)
+
 ![Flagpole](docs/screenshots/04-flagpole.png)
+
 ![Win screen](docs/screenshots/05-win.png)
  
 </details>
