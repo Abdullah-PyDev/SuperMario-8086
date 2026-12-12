@@ -284,7 +284,7 @@ check_enemy_vs_enemies:
 ; Inputs    : [bp+6] = enemy record ptr, [bp+4] = dir (-1 or +1)
 ; Outputs   : Updates enemy vx ([ptr+8]) and facing ([ptr+14])
 ; Registers : All preserved
-
+set_enemy_walk_dir:
     push bp
     mov bp, sp
     push ax
