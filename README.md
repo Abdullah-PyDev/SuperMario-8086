@@ -265,7 +265,7 @@ For a smooth experience, set `cycles=max` in DOSBox, or use a fixed value of aro
 - [x] Flagpole, castle and time bonus
 - [x] Title, pause, win and game-over screens
 - [x] PC speaker sound effects
-- [ ] Add screenshots to `docs/screenshots/`
+- [x] Add screenshots to `docs/screenshots/`
 - [ ] More levels
 - [ ] Background music
 - [ ] Optional: save high score to a file
