@@ -1494,38 +1494,38 @@ render_colour_test:
 .swatch_loop:
     cmp cx, PAL_TOTAL_COLORS
     jae .footer
+
     mov ax, cx
     mov bl, 10
     div bl                      ; AL = row, AH = col
     xor dx, dx
-    mov dl, ah
-    xor ah, ah
+    mov dl, ah                  ; DX = col
+    xor ah, ah                  ; AX = row
 
-    push ax
+    mov bx, 28
+    push ax                     ; save row
     mov ax, dx
-    mov bx, 28
     mul bx
-    add ax, 22
-    mov dx, ax                  ; dx = x
-    pop ax
+    add ax, 22                  ; AX = x
+    mov dx, ax
+    pop ax                      ; AX = row
 
-    mov bx, 28
+    push dx                     ; push x BEFORE the next mul wipes DX
     mul bx
-    add ax, 36                  ; ax = y
+    add ax, 36
+    push ax                     ; y
 
-    push dx
-    push ax
     mov bx, 22
-    push bx
+    push bx                     ; w
     mov bx, 18
-    push bx
-    push cx
+    push bx                     ; h
+    push cx                     ; colour = swatch index
     call FillRect
 
     inc cx
     jmp .swatch_loop
-
-.footer:
+    
+    .footer:
     mov ax, 22
     push ax
     mov ax, 9
