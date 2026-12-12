@@ -1,7 +1,7 @@
 # Super Mario Engine (8086 assembly, VGA Mode 13h)
 
-**Team:** ADD GROUP NUMBER, MEMBER NAMES AND ROLL NUMBERS HERE
-(also edit `str_team_info` in `data.asm` so they show on the title screen).
+**Team:** Abdullah Shafiq 25f-0039
+          Nawal Ali 25f-0019
 
 ## Build and run
     build.bat                (or: nasm -f bin mario.asm -o MARIO.COM -w+all)
