@@ -53,6 +53,7 @@ reset_level_for_life:
     mov word [player_vx], 0
     mov word [player_vy], 0
     mov byte [grounded], 0
+    mov byte [jump_active], 0
     mov byte [facing_dir], 1
     mov byte [power_state], 0
     mov byte [invuln_timer], 0

@@ -235,6 +235,7 @@ coltest_view        db 0
 state_timer         db 0
 death_timer         db 0
 death_is_pit        db 0
+jump_active         db 0           ; 1 while a player-initiated jump is rising
 flag_phase          db 0
 flag_y              dw 36
 flag_bonus          dw 0

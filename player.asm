@@ -136,6 +136,7 @@ update_player:
     jne .gravity_step
 
     mov byte [grounded], 0
+    mov byte [jump_active], 1       ; this rise is a player-initiated jump
     mov word [player_vy], JUMP_VEL_START
     mov ax, SFX_JUMP
     push ax
@@ -144,7 +145,12 @@ update_player:
 .gravity_step:
     ; Variable jump height: cut upward velocity when Space is released
     cmp word [player_vy], 0
-    jge .add_grav
+    jl .rising
+    mov byte [jump_active], 0       ; apex passed: stomp bounces are not jumps
+    jmp .add_grav
+.rising:
+    cmp byte [jump_active], 1       ; cut-off applies to player jumps only
+    jne .add_grav
     cmp byte [key_state + SC_SPACE], 1
     je .add_grav
     cmp word [player_vy], JUMP_CUTOFF
