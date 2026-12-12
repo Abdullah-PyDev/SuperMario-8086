@@ -66,6 +66,7 @@ update_playing_state:
     jne .chk_esc
     mov byte [pause_cursor], 0
     mov byte [game_state], ST_PAUSED
+    call stop_sound
     call clear_edge_keys
     ret
 
@@ -74,6 +75,7 @@ update_playing_state:
     jne .chk_debug_clock
     mov byte [game_state], ST_TITLE
     mov byte [menu_cursor], 0
+    call stop_sound
     call clear_edge_keys
     ret
 
@@ -221,6 +223,9 @@ update_title_state:
     cmp byte [key_edge + SC_UP], 1
     jne .chk_down
     mov byte [key_edge + SC_UP], 0
+    mov ax, SFX_MENU
+    push ax
+    call play_sound
     cmp byte [menu_cursor], 0
     je .wrap_bottom
     dec byte [menu_cursor]
@@ -232,6 +237,9 @@ update_title_state:
     cmp byte [key_edge + SC_DOWN], 1
     jne .chk_enter
     mov byte [key_edge + SC_DOWN], 0
+    mov ax, SFX_MENU
+    push ax
+    call play_sound
     inc byte [menu_cursor]
     cmp byte [menu_cursor], 3
     jb .chk_enter
@@ -288,6 +296,7 @@ update_paused_state:
     jne .chk_up
     mov byte [game_state], ST_TITLE
     mov byte [menu_cursor], 0
+    call stop_sound
     call clear_edge_keys
     jmp .done
 
@@ -295,6 +304,9 @@ update_paused_state:
     cmp byte [key_edge + SC_UP], 1
     jne .chk_down
     mov byte [key_edge + SC_UP], 0
+    mov ax, SFX_MENU
+    push ax
+    call play_sound
     cmp byte [pause_cursor], 0
     je .p_wrap_bot
     dec byte [pause_cursor]
@@ -306,6 +318,9 @@ update_paused_state:
     cmp byte [key_edge + SC_DOWN], 1
     jne .chk_enter
     mov byte [key_edge + SC_DOWN], 0
+    mov ax, SFX_MENU
+    push ax
+    call play_sound
     inc byte [pause_cursor]
     cmp byte [pause_cursor], 3
     jb .chk_enter
@@ -351,6 +366,7 @@ update_win_state:
 .to_menu:
     mov byte [game_state], ST_TITLE
     mov byte [menu_cursor], 0
+    call stop_sound
     call clear_edge_keys
     ret
 
@@ -370,6 +386,7 @@ update_gameover_state:
 .to_title:
     mov byte [game_state], ST_TITLE
     mov byte [menu_cursor], 0
+    call stop_sound
     call clear_edge_keys
     ret
 
@@ -389,7 +406,9 @@ render_title_screen:
 
 .draw_title:
     push ax
+    push bx
     push cx
+    push dx
     push di
     push es
 
@@ -686,7 +705,9 @@ render_title_screen:
 .done:
     pop es
     pop di
+    pop dx
     pop cx
+    pop bx
     pop ax
     ret
 
