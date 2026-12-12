@@ -124,24 +124,6 @@ MUSH_SPEED      equ 0100h       ; 1.00 px/frame
 ; -------------------------------------------------------------------------
 PAL_TOTAL_COLORS equ 37
 
-; -------------------------------------------------------------------------
-; SOUND EFFECT IDS
-; -------------------------------------------------------------------------
-SFX_NONE        equ 0
-SFX_JUMP        equ 1
-SFX_COIN        equ 2
-SFX_STOMP       equ 3
-SFX_KICK        equ 4
-SFX_BREAK       equ 5
-SFX_MUSHROOM    equ 6
-SFX_HURT        equ 7
-SFX_DIE         equ 8
-SFX_FLAG        equ 9
-SFX_1UP         equ 10
-SFX_MENU        equ 11
-SFX_BUMP        equ 12
-SFX_COUNT       equ 12
-
 ; =========================================================================
 ; STRINGS & LOOKUP TABLES
 ; =========================================================================
@@ -161,7 +143,8 @@ str_menu_start      db 'START GAME',0
 str_menu_ctrl       db 'CONTROLS',0
 str_menu_exit       db 'EXIT TO DOS',0
 str_cursor_arrow    db '>',0
-str_team_info       db 'GROUP # | Abdullah Shafiq 25f-0039 | Nawal Ali 25f-0019',0
+str_team_1          db 'ABDULLAH SHAFIQ  25F0039',0
+str_team_2          db 'NAWAL ALI  25F0019',0
 
 str_ctrl_hdr        db 'GAME CONTROLS',0
 str_ctrl_1          db 'LEFT / RIGHT : MOVE MARIO',0
@@ -216,11 +199,6 @@ pit_ticks           dw 0
 pit_acc             dw 0
 global_frame        dw 0
 quit_flag           db 0
-old_port61          db 0
-sfx_active          db 0
-sfx_prio            db 0
-sfx_wait            db 0
-sfx_ptr             dw 0
 
 ; 128-byte scan-code key-state and press-edge tables (Module 7)
 key_state           times 128 db 0
