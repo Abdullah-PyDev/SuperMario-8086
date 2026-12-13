@@ -4,7 +4,7 @@ A complete side-scrolling platformer written in **16-bit 8086 assembly** for DOS
  
 There are no libraries and no C runtime. The program talks to the hardware directly: it installs its own keyboard and timer interrupt handlers, programs the VGA palette, renders to an off-screen buffer and copies it to video memory once per frame. The result is a single `.COM` file.
  
-> **Project status:** the full game loop is playable from the title screen to the win screen. See [Roadmap](#roadmap) for what is left.
+> **Project status:** complete. The game is playable from the title screen to the win screen, assembles with no NASM warnings, and has a [test report](#testing) covering all 17 demo tests.
  
 ---
  
@@ -13,6 +13,7 @@ There are no libraries and no C runtime. The program talks to the hardware direc
 - [What it does](#what-it-does)
 - [Screenshots](#screenshots)
 - [Controls](#controls)
+- [Scoring](#scoring)
 - [How the game runs](#how-the-game-runs)
 - [Technical overview](#technical-overview)
 - [Architecture](#architecture)
@@ -20,8 +21,9 @@ There are no libraries and no C runtime. The program talks to the hardware direc
 - [Building and running](#building-and-running)
 - [Design decisions](#design-decisions)
 - [Debug keys](#debug-keys)
+- [Deviations from the manual](#deviations-from-the-manual)
 - [Known limitations](#known-limitations)
-- [Roadmap](#roadmap)
+- [Testing](#testing)
 - [Team](#team)
  
 ---
@@ -42,43 +44,60 @@ There are no libraries and no C runtime. The program talks to the hardware direc
 ---
  
 ## Screenshots
- 
-> Add screenshots to `docs/screenshots/` and keep the file names below, or change the paths.
- 
-**Title screen.** Menu with Start, Controls and Exit.
- 
-![Title screen](docs/screenshots/01-title.png)
- 
-**Gameplay.** Scrolling level, HUD and enemies.
- 
-![Gameplay](docs/screenshots/02-gameplay.png)
- 
+
+| Title screen | Scrolling level |
+|---|---|
+| ![Title screen](tests/screenshots/Abdullah_tests/01_title.png) | ![Gameplay](tests/screenshots/Abdullah_tests/03_scroll.png) |
+| **Breaking bricks** | **Kicking a shell** |
+| ![Brick breaking](tests/screenshots/Abdullah_tests/06_brick_break.png) | ![Shell](tests/screenshots/Abdullah_tests/12_shell_kicked.png) |
+| **Flagpole** | **Level complete** |
+| ![Flagpole](tests/screenshots/Abdullah_tests/14_super_high_slide.png) | ![Level complete](tests/screenshots/Abdullah_tests/14_super_high_complete.png) |
+
 <details>
 <summary>More screenshots</summary>
 
-![Super Mario](docs/screenshots/03-super-mario.png)
+| Controls | Pause |
+|---|---|
+| ![Controls](tests/screenshots/Abdullah_tests/01_controls.png) | ![Pause](tests/screenshots/Abdullah_tests/15_pause.png) |
+| **Super form** | **Game over** |
+| ![Super form](tests/screenshots/Abdullah_tests/05_super.png) | ![Game over](tests/screenshots/Abdullah_tests/16_game_over.png) |
 
-![Flagpole](docs/screenshots/04-flagpole.png)
-
-![Win screen](docs/screenshots/05-win.png)
- 
 </details>
- 
+
 ---
- 
+
 ## Controls
- 
+
 | Key | Action |
 |---|---|
-| **Left / Right** | Move Mario |
+| **Left / Right** | Move |
 | **Left Shift** | Run (higher speed and acceleration) |
 | **Space** | Jump. Hold for a higher jump |
-| **P** | Pause |
-| **Esc** | Back, or return to the title menu |
+| **P** | Pause or resume |
 | **Up / Down / Enter** | Navigate and select in menus |
- 
+| **Esc** | In play or paused: title menu. On the title menu: exit to DOS. Also closes sub-screens |
+
+The pause menu offers **Resume Game**, **Restart Level** and **Title Menu**.
+
 ---
- 
+
+## Scoring
+
+| Event | Points |
+|---|---|
+| Coin (floating or from a block) | 200 |
+| Mushroom | 1,000 |
+| Breaking a brick | 50 |
+| Kicking an idle shell | 400 |
+| Enemy hit by a sliding shell | 500 |
+| Stomp chain without landing | 100, 200, 400, 500, 800, 1000, 2000, 4000, 5000, 8000, then 1-ups |
+| Flagpole, by the tile row of Mario's feet (top to bottom) | 5000, 2000, 800, 400, 100 |
+| Time bonus | 50 per second left |
+
+Every 100 coins gives an extra life. The clock starts at 300 seconds, and a new game starts with 3 lives.
+
+---
+
 ## How the game runs
  
 The game is a **state machine**. One state handler runs per frame, and each state has an update routine and a render routine.
@@ -89,18 +108,23 @@ stateDiagram-v2
     Title --> Playing: Start game
     Playing --> Paused: P
     Paused --> Playing: Resume
-    Paused --> Title: Quit
+    Paused --> Playing: Restart level
+    Paused --> Title: Title menu / Esc
+    Playing --> Title: Esc
     Playing --> Dying: Hit by enemy / pit / time up
     Dying --> LifeLost: Lives remain
     Dying --> GameOver: No lives left
     LifeLost --> Playing: Respawn
     Playing --> FlagSlide: Touch flagpole
-    FlagSlide --> Win: Time bonus tallied
-    Win --> Title
-    GameOver --> Playing: Retry
-    GameOver --> Title
+    FlagSlide --> Win: Reach castle, add time bonus
+    Win --> Title: Enter / Esc
+    GameOver --> Title: Enter / Esc
 ```
  
+The handlers are dispatched through a jump table indexed by the state number.
+
+While playing, each frame updates in this order: player, mushroom, enemies, effects, camera, clock.
+
 ### Frame loop
  
 ```mermaid
@@ -111,7 +135,8 @@ flowchart TD
     D --> E[Render scene into off-screen buffer]
     E --> F[Wait for vertical retrace]
     F --> G[Copy buffer to VGA memory]
-    G --> A
+    G --> H[Advance sound effect]
+    H --> A
 ```
  
 ---
@@ -123,10 +148,10 @@ flowchart TD
 | **Target** | 8086 real mode, DOS `.COM` program, assembled with NASM |
 | **Display** | VGA Mode 13h, 320x200, 256 colours, custom 37-colour palette programmed through the DAC |
 | **Rendering** | All drawing goes to an off-screen buffer. The buffer is copied to `A000h` once per frame, after waiting for vertical retrace, so there is no tearing |
-| **Memory** | The program shrinks its own block, then asks DOS for a second 64 KB block used as the frame buffer |
-| **Timing** | The PIT is reprogrammed so IRQ0 fires at the game's frame rate. The original BIOS handler is chained so the system clock keeps working, and the PIT is restored on exit |
-| **Input** | A custom INT 09h handler reads scancodes directly and keeps held-key flags plus single-press "edge" flags. The old handler is restored on exit |
-| **Physics** | 8.8 fixed-point numbers for position and velocity, with separate acceleration, friction, skid and gravity values. Gravity is lower while the jump key is held |
+| **Memory** | The program shrinks its own block to 64 KB, then asks DOS for a second 64 KB block used as the frame buffer |
+| **Timing** | The PIT is reprogrammed so IRQ0 fires at 30 Hz. The original BIOS handler is chained so the system clock keeps working, and the PIT is restored on exit |
+| **Input** | A custom INT 09h handler reads scancodes directly and keeps 128-byte key-state and press-edge tables. The old handler is restored on exit |
+| **Physics** | 8.8 fixed-point numbers for position and velocity, with separate acceleration, friction, skid and gravity values. Releasing Space while rising cuts the upward speed, which gives variable jump height |
 | **Collision** | Tile-based. Horizontal and vertical movement are resolved separately, with head bumps that trigger blocks |
 | **Scoring** | 32-bit score using `ADD` / `ADC`, capped at 999,999 |
 | **Text** | The BIOS 8x8 ROM font is read from its address and drawn pixel by pixel into the buffer |
@@ -138,23 +163,12 @@ flowchart TD
 ## Architecture
  
 ```mermaid
-flowchart LR
-    MAIN["mario.asm<br/>entry + main loop"] --> TIMER["timer.asm"]
-    MAIN --> KB["keyboard.asm"]
-    MAIN --> GFX["graphics.asm"]
-    MAIN --> PLAYER["player.asm"]
-    MAIN --> ENEMIES["enemies.asm"]
-    MAIN --> LEVEL["level.asm"]
-    MAIN --> MENU["menu.asm"]
- 
-    PLAYER --> COLLIS["collis.asm"]
-    ENEMIES --> COLLIS
-    LEVEL --> COLLIS
-    GFX --> SPRITES["sprites.asm"]
-    GFX --> HUD["hud.asm"]
-    MAIN --> CAMERA["camera.asm"]
-    MAIN --> SOUND["sound.asm"]
-    ALL[("data.asm<br/>constants + variables")] -.-> MAIN
+flowchart TD
+    MAIN["mario.asm<br/>entry, main loop, exit"]
+    MAIN --> SYS["System<br/>timer, keyboard, sound"]
+    MAIN --> GAME["Game logic<br/>player, collis, enemies, level, camera"]
+    MAIN --> VIEW["Presentation<br/>graphics, sprites, hud, menu"]
+    DATA[("data.asm<br/>constants and variables")] -.-> MAIN
 ```
  
 `mario.asm` is the only file with `ORG` and the entry point. Every other file is included into it, contains only procedures and data, and is assembled into one flat binary.
@@ -186,6 +200,10 @@ SuperMario-8086/
  
 ## Building and running
  
+```bash
+git clone https://github.com/Abdullah-PyDev/SuperMario-8086.git
+```
+
 **Requirements**
  
 - [NASM](https://www.nasm.us/) on your `PATH`
@@ -202,7 +220,7 @@ or manually:
 ```bash
 nasm -f bin mario.asm -o MARIO.COM -w+all
 ```
- 
+
 The build produces `MARIO.COM` with no warnings.
  
 **Run**
@@ -235,47 +253,54 @@ For a smooth experience, set `cycles=max` in DOSBox, or use a fixed value of aro
 ---
  
 ## Debug keys
- 
+
+These make the demo tests quicker to show.
+
 | Key | Where | Effect |
 |---|---|---|
-| **F1** | Title screen | Colour test |
+| **F1** | Title screen | Colour test (37 palette colours) |
 | **F2** | In play | Set the clock to 5 seconds |
 | **F3** | In play | Set coins to 99 |
- 
+
 ---
- 
+
+## Deviations from the manual
+
+These features were added or changed:
+
+- A Controls screen on the title menu.
+- Restart Level and Title Menu options on the pause screen.
+- Brick debris, coin pop-up and parallax clouds.
+- Walk animation and a blinking low-time warning.
+- PC speaker sound effects.
+- Debug keys F2 and F3.
+
+---
+
 ## Known limitations
- 
+
 - **Single level.** Only World 1-1 is included.
-- **Stone at the flagpole base.** The stone blocks ground walking, so the pole must be reached by jumping. The score depends on the row of Mario's feet.
-- **Extras beyond the original manual:** controls menu, pause menu options, parallax clouds, brick debris and coin pop-up.
-- **Emulator tested.** The game is tuned for DOSBox. Real hardware may differ in timing and sound.
 - **Left Shift only.** Right Shift does not work as the run key.
- 
+- **Stone at the flagpole base.** A low grab needs a small jump.
+- **Emulator tested.** The game is tuned for DOSBox. Real hardware may differ in timing and sound.
+
 ---
- 
-## Roadmap
- 
-- [x] VGA Mode 13h rendering with off-screen buffer
-- [x] Custom palette and pixel art
-- [x] Custom keyboard and timer interrupts
-- [x] 8.8 fixed-point Mario physics and tile collision
-- [x] Goombas, Koopas, shells and stomp chain
-- [x] Mushroom power-up and brick breaking
-- [x] Flagpole, castle and time bonus
-- [x] Title, pause, win and game-over screens
-- [x] PC speaker sound effects
-- [x] Add screenshots to `docs/screenshots/`
-- [ ] More levels
-- [ ] Background music
-- [ ] Optional: save high score to a file
- 
+
+## Testing
+
+Testing was done on 12 December 2026. All 17 demo tests passed in the [full test report](tests/report/Abdullah_test_report/Test_Report.docx), with these notes:
+
+- **Scrolling:** the stop at the far end of the world was not verified, because the flag triggers first.
+- **Death as Small:** the animation took 1.83 s, slightly over the 1.5 s target.
+- **Flagpole:** the 5000 and 100 tiers were tested; 2000, 800 and 400 were not.
+
+A second, partial [test report](tests/report/Nawal_test_report/Testing_Report.md) covers the first six tests.
+
 ---
- 
+
 ## Team
- 
-| Name | Roll number |
-|---|---|
-| Abdullah Shafiq | 25f-0039 |
-| Nawal Ali | 25f-0019 |
- 
+
+| Name | Roll number | Main areas |
+|---|---|---|
+| Abdullah Shafiq | 25F0039 | Video primitives, frame buffer, tile renderer, sprites and palette, camera, scoring and HUD, UI screens, sound, fixes, testing |
+| Nawal Ali | 25F0019 | Keyboard and timer interrupts, player physics and collision, enemies and damage rules, level map and reset, flag state, clock, testing |
