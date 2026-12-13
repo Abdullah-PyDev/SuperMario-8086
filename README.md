@@ -165,39 +165,45 @@ flowchart TD
 ```mermaid
 flowchart TD
     MAIN["mario.asm<br/>entry, main loop, exit"]
-    MAIN --> SYS["System<br/>timer, keyboard, sound"]
-    MAIN --> GAME["Game logic<br/>player, collis, enemies, level, camera"]
-    MAIN --> VIEW["Presentation<br/>graphics, sprites, hud, menu"]
-    DATA[("data.asm<br/>constants and variables")] -.-> MAIN
+    MAIN --> SYS["system/<br/>timer, keyboard, sound"]
+    MAIN --> GAME["game/<br/>player, enemies, collis, level, camera"]
+    MAIN --> VIEW["video/<br/>graphics, hud, menu"]
+    DATA[("data/<br/>constants, variables, sprites")] -.-> MAIN
 ```
  
-`mario.asm` is the only file with `ORG` and the entry point. Every other file is included into it, contains only procedures and data, and is assembled into one flat binary.
+`src/mario.asm` is the only file with `ORG` and the entry point. Every other file is included into it, contains only procedures and data, and is assembled into one flat binary.
  
 ---
  
 ## Project structure
- 
+
 ```
 SuperMario-8086/
-├── mario.asm        entry point, memory setup, main loop, state dispatch, exit
-├── data.asm         constants, strings, variables, working map, enemy and particle tables
-├── timer.asm        PIT install/restore, IRQ0 handler, frame wait
-├── keyboard.asm     INT 09h handler, key-state and press-edge flags
-├── graphics.asm     primitives, tile and sprite drawing, text, scenery, buffer blit
-├── sprites.asm      palette data and all pixel art
-├── camera.asm       one-way scrolling camera
-├── hud.asm          score handling, HUD, number printing
-├── player.asm       Mario physics, jump control, coins, flagpole, death
-├── collis.asm       tile lookup, collision, block hits
-├── enemies.asm      Goomba and Koopa AI, shells, stomp chain, damage
-├── level.asm        level reset, flag slide, clock, mushroom, map and enemy data
-├── sound.asm        PC speaker sound effects
-├── menu.asm         title, controls, pause, win and game-over screens
-└── build.bat        one-step Windows build script
+├── src/
+│   ├── mario.asm          entry point, memory setup, main loop, state dispatch, exit
+│   ├── system/
+│   │   ├── timer.asm      PIT install/restore, IRQ0 handler, frame wait
+│   │   ├── keyboard.asm   INT 09h handler, key-state and press-edge tables
+│   │   └── sound.asm      PC speaker sound effects
+│   ├── game/
+│   │   ├── player.asm     movement physics, jump control, coins, flagpole, death
+│   │   ├── enemies.asm    enemy AI, shells, stomp chain, damage
+│   │   ├── collis.asm     tile lookup, collision, block hits
+│   │   ├── level.asm      level reset, flag slide, clock, mushroom, map and enemy data
+│   │   └── camera.asm     one-way scrolling camera
+│   ├── video/
+│   │   ├── graphics.asm   primitives, tile and sprite drawing, text, buffer blit
+│   │   ├── hud.asm        score handling, HUD, number printing
+│   │   └── menu.asm       title, controls, pause, win and game-over screens
+│   └── data/
+│       ├── data.asm       constants, strings, variables, working map and tables
+│       └── sprites.asm    palette data and pixel art
+├── tests/                 test reports and screenshots
+└── build.bat              one-step Windows build script
 ```
- 
+
 ---
- 
+
 ## Building and running
  
 ```bash
@@ -218,7 +224,7 @@ build.bat
 or manually:
  
 ```bash
-nasm -f bin mario.asm -o MARIO.COM -w+all
+nasm -f bin -I src/ src/mario.asm -o MARIO.COM -w+all
 ```
 
 The build produces `MARIO.COM` with no warnings.

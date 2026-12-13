@@ -1,6 +1,6 @@
 ; =========================================================================
 ; mario.asm - SUPER MARIO ENGINE (16-bit Real Mode x86, NASM + DOSBox)
-; Build: nasm -f bin mario.asm -o MARIO.COM
+; Build: nasm -f bin -I src/ src/mario.asm -o MARIO.COM
 ; Run:   DOSBox 0.74-3 -> MARIO.COM
 ; =========================================================================
 BITS 16
@@ -9,19 +9,19 @@ ORG 100h
 
 jmp near start
 
-%include "data.asm"
-%include "timer.asm"
-%include "keyboard.asm"
-%include "graphics.asm"
-%include "sprites.asm"
-%include "camera.asm"
-%include "hud.asm"
-%include "player.asm"
-%include "collis.asm"
-%include "enemies.asm"
-%include "level.asm"
-%include "sound.asm"
-%include "menu.asm"
+%include "data/data.asm"
+%include "system/timer.asm"
+%include "system/keyboard.asm"
+%include "video/graphics.asm"
+%include "data/sprites.asm"
+%include "game/camera.asm"
+%include "video/hud.asm"
+%include "game/player.asm"
+%include "game/collis.asm"
+%include "game/enemies.asm"
+%include "game/level.asm"
+%include "system/sound.asm"
+%include "video/menu.asm"
 
 ; -------------------------------------------------------------------------
 ; State jump table indexed by game_state (0..7)
