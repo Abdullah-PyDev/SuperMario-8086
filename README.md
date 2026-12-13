@@ -288,13 +288,13 @@ These features were added or changed:
 
 ## Testing
 
-Testing was done on 12 December 2026. All 17 demo tests passed in the [full test report](tests/report/Abdullah_test_report/Test_Report.docx), with these notes:
+Testing was done on 12 December 2026. All 17 demo tests passed in the [full test report](tests/report/Abdullah_test_report/Test_Report.docx) by Abdullah Shafiq, with these notes:
 
 - **Scrolling:** the stop at the far end of the world was not verified, because the flag triggers first.
 - **Death as Small:** the animation took 1.83 s, slightly over the 1.5 s target.
 - **Flagpole:** the 5000 and 100 tiers were tested; 2000, 800 and 400 were not.
 
-A second, partial [test report](tests/report/Nawal_test_report/Testing_Report.md) covers the first six tests.
+**Nawal Ali** also tested the game, covering tests 1 to 6 (title menu, movement and jumping, scrolling, coins, mushroom and bricks). See her [test report](tests/report/Nawal_test_report/Testing_Report.md) and [screenshots](tests/screenshots/Nawal_tests/).
 
 ---
 
