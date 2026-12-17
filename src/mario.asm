@@ -20,6 +20,7 @@ jmp near start
 %include "game/collis.asm"
 %include "game/enemies.asm"
 %include "game/level.asm"
+%include "game/level2.asm"
 %include "system/sound.asm"
 %include "video/menu.asm"
 

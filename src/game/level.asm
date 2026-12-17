@@ -13,6 +13,8 @@ init_new_game:
     mov word [score_hi], 0
     mov byte [coins], 0
     mov byte [lives], 3
+    mov byte [current_level], 0
+    mov byte [carry_power], 0
     mov byte [power_state], 0
     mov word [flag_bonus], 0
     mov word [time_bonus], 0
@@ -40,7 +42,13 @@ reset_level_for_life:
 
     push ds
     pop es
-    mov si, orig_level_map
+    xor si, si
+    mov al, [current_level]
+    or al, al
+    jz .first_map
+    mov si, level2_map - orig_level_map
+.first_map:
+    add si, orig_level_map
     mov di, work_level_map
     mov cx, (MAP_COLS * MAP_ROWS) / 2
     rep movsw
@@ -76,6 +84,10 @@ reset_level_for_life:
     rep stosw
 
     mov si, orig_enemies
+    cmp byte [current_level], 0
+    je .first_enemies
+    mov si, level2_enemies
+.first_enemies:
     mov di, enemies
     mov cx, (MAX_ENEMIES * ENEMY_STRUCT_SZ) / 2
     rep movsw

@@ -171,6 +171,13 @@ update_lifelost_state:
     ret
 .respawn:
     call reset_level_for_life
+    cmp byte [carry_power], 1
+    jne .play
+    mov byte [carry_power], 0
+    mov byte [power_state], 1
+    mov word [player_y], MARIO_START_Y - 16
+    mov word [prev_player_y], MARIO_START_Y - 16
+.play:
     mov byte [game_state], ST_PLAYING
     ret
 
@@ -352,16 +359,31 @@ update_paused_state:
 
 ; -------------------------------------------------------------------------
 ; Procedure : update_win_state
-; Purpose   : Return to Title screen when Enter or Esc is pressed.
+; Purpose   : Enter advances to the next level (title after the last one);
+;             Esc returns to the title.
 ; Inputs    : None
 ; Outputs   : Sets game_state = ST_TITLE
 ; Registers : All preserved
 ; -------------------------------------------------------------------------
 update_win_state:
-    cmp byte [key_edge + SC_ENTER], 1
-    je .to_menu
     cmp byte [key_edge + SC_ESC], 1
     je .to_menu
+    cmp byte [key_edge + SC_ENTER], 1
+    je .continue
+    ret
+.continue:
+    cmp byte [current_level], LEVEL_COUNT - 1
+    jae .to_menu
+    inc byte [current_level]
+    push ax
+    mov al, [power_state]
+    mov [carry_power], al
+    pop ax
+    mov word [game_seconds], 300
+    mov byte [state_timer], LIFELOST_FRAMES
+    mov byte [game_state], ST_LIFELOST    ; reuse the "WORLD x-x" intro card
+    call stop_sound
+    call clear_edge_keys
     ret
 .to_menu:
     mov byte [game_state], ST_TITLE

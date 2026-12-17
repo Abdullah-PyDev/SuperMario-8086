@@ -224,6 +224,10 @@ draw_hud:
     mov ax, 8
     push ax
     mov ax, hud_val_world
+    cmp byte [current_level], 0
+    je .world_name
+    mov ax, hud_val_world2
+.world_name:
     push ax
     call print_at_color
 

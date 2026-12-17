@@ -11,6 +11,7 @@ SCREEN_H        equ 200
 HUD_H           equ 16
 PLAY_BOTTOM_Y   equ 192
 
+LEVEL_COUNT     equ 2
 MAP_COLS        equ 60
 MAP_ROWS        equ 12
 TILE_SIZE       equ 16
@@ -153,6 +154,7 @@ hud_lbl_world       db 'WORLD',0
 hud_lbl_time        db 'TIME',0
 hud_lbl_lives       db 'LIVES',0
 hud_val_world       db '1-1',0
+hud_val_world2      db '1-2',0
 hud_val_x           db 'x',0
 
 str_title_main      db 'SUPER MARIO ENGINE',0
@@ -179,6 +181,7 @@ str_pause_rst       db 'RESTART LEVEL',0
 str_pause_quit      db 'TITLE MENU',0
 
 str_world_11        db 'WORLD 1-1',0
+str_world_12        db 'WORLD 1-2',0
 str_win_hdr         db 'LEVEL COMPLETE!',0
 str_win_score       db 'SCORE       :',0
 str_win_coins       db 'COINS       :',0
@@ -228,6 +231,8 @@ key_state           times 128 db 0
 key_edge            times 128 db 0
 
 game_state          db ST_TITLE
+current_level       db 0           ; 0 = World 1-1, 1 = World 1-2
+carry_power         db 0           ; power state carried into the next level
 menu_cursor         db 0
 pause_cursor        db 0
 controls_view       db 0

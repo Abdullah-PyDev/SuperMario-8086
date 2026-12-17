@@ -1375,6 +1375,10 @@ render_lifelost_screen:
     mov ax, 8
     push ax
     mov ax, str_world_11
+    cmp byte [current_level], 0
+    je .world_title
+    mov ax, str_world_12
+.world_title:
     push ax
     call print_at_color
 
