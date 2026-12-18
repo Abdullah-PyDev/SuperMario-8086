@@ -31,6 +31,7 @@ PARTICLE_SZ     equ 8
 ; PIT Channel 0 divisor for 30.00 Hz (1193182 / 39773 = 30.00 Hz)
 PIT_DIVISOR     equ 39773
 FPS_HZ          equ 30
+LEVEL2_SECONDS  equ 120         ; shorter clock for World 1-2
 DEATH_FRAMES    equ 45
 LIFELOST_FRAMES equ 60
 
