@@ -1,9 +1,11 @@
 # Super Mario 8086: A Platformer in Pure Assembly
  
-A complete side-scrolling platformer written in **16-bit 8086 assembly** for DOS. It draws in **VGA Mode 13h** (320x200, 256 colours), and it recreates the feel of World 1-1: running, variable-height jumping, enemies, power-ups, a flagpole finish and a castle.
+A complete side-scrolling platformer written in **16-bit 8086 assembly** for DOS. It draws in **VGA Mode 13h** (320x200, 256 colours), and it recreates the feel of World 1-1 and adds a second level, World 1-2: running, variable-height jumping, enemies, power-ups, a flagpole finish and a castle.
  
 There are no libraries and no C runtime. The program talks to the hardware directly: it installs its own keyboard and timer interrupt handlers, programs the VGA palette, renders to an off-screen buffer and copies it to video memory once per frame. The result is a single `.COM` file.
  
+> **Play it now:** [run the game in your browser](https://abdullah-pydev.github.io/SuperMario-8086/), with nothing to install.
+>
 > **Project status:** complete. The game is playable from the title screen to the win screen, assembles with no NASM warnings, and has a [test report](#testing) covering all 17 demo tests.
  
 ---
@@ -12,6 +14,7 @@ There are no libraries and no C runtime. The program talks to the hardware direc
  
 - [What it does](#what-it-does)
 - [Screenshots](#screenshots)
+- [Play in your browser](#play-in-your-browser)
 - [Controls](#controls)
 - [Scoring](#scoring)
 - [How the game runs](#how-the-game-runs)
@@ -30,7 +33,8 @@ There are no libraries and no C runtime. The program talks to the hardware direc
  
 ## What it does
  
-- **Scrolls through a 60 x 12 tile level** (960 x 192 pixels) with a one-way camera that follows Mario.
+- **Has two levels.** World 1-1 is the classic opener. World 1-2 adds pits, pipes, stone stairs and Koopas on higher ledges. Pressing Enter on the Level Complete screen moves on to the next level.
+- **Scrolls through 60 x 12 tile levels** (960 x 192 pixels) with a one-way camera that follows Mario.
 - **Moves Mario with real momentum.** Walk, run, skid, and jump with variable height: hold Space for a higher jump.
 - **Has two Mario sizes.** Small Mario (16x16) and Super Mario (16x32) have separate sprites and hitboxes.
 - **Includes question blocks and bricks.** Hit a `?` block for a coin or a mushroom. Super Mario breaks bricks into debris.
@@ -63,6 +67,26 @@ There are no libraries and no C runtime. The program talks to the hardware direc
 | ![Super form](tests/screenshots/Abdullah_tests/05_super.png) | ![Game over](tests/screenshots/Abdullah_tests/16_game_over.png) |
 
 </details>
+
+### World 1-2
+
+| Intro card | Opening section |
+|---|---|
+| ![World 1-2 intro](docs/screenshots/level2/01_world_1-2_intro.png) | ![Level 2 start](docs/screenshots/level2/02_level2_start.png) |
+| **Mushroom power-up** | **Super Mario** |
+| ![Mushroom](docs/screenshots/level2/03_mushroom.png) | ![Super Mario](docs/screenshots/level2/04_super_mario.png) |
+| **Pits, pipes and Koopas** | **Flagpole** |
+| ![Pits, pipes and Koopas](docs/screenshots/level2/05_pits_pipes_koopa.png) | ![Flag slide](docs/screenshots/level2/06_flag_slide.png) |
+
+![Level 2 complete](docs/screenshots/level2/07_level_complete.png)
+
+---
+
+## Play in your browser
+
+The `docs/` folder holds a web build that runs the unchanged `MARIO.COM` inside [js-dos](https://js-dos.com), a DOSBox port for the browser. It is served with GitHub Pages at <https://abdullah-pydev.github.io/SuperMario-8086/>.
+
+Click the game once so it captures the keyboard, then use the [controls](#controls) below. To rebuild the web bundle after changing the game, rebuild `MARIO.COM`, zip it together with `.jsdos/dosbox.conf` into `docs/mario.jsdos`, and push.
 
 ---
 
@@ -117,7 +141,8 @@ stateDiagram-v2
     LifeLost --> Playing: Respawn
     Playing --> FlagSlide: Touch flagpole
     FlagSlide --> Win: Reach castle, add time bonus
-    Win --> Title: Enter / Esc
+    Win --> LifeLost: Enter (next level)
+    Win --> Title: Esc / Enter after last level
     GameOver --> Title: Enter / Esc
 ```
  
@@ -189,7 +214,8 @@ SuperMario-8086/
 │   │   ├── player.asm     movement physics, jump control, coins, flagpole, death
 │   │   ├── enemies.asm    enemy AI, shells, stomp chain, damage
 │   │   ├── collis.asm     tile lookup, collision, block hits
-│   │   ├── level.asm      level reset, flag slide, clock, mushroom, map and enemy data
+│   │   ├── level.asm      level reset, flag slide, clock, mushroom, World 1-1 map and enemy data
+│   │   ├── level2.asm     World 1-2 map and enemy data
 │   │   └── camera.asm     one-way scrolling camera
 │   ├── video/
 │   │   ├── graphics.asm   primitives, tile and sprite drawing, text, buffer blit
@@ -198,6 +224,7 @@ SuperMario-8086/
 │   └── data/
 │       ├── data.asm       constants, strings, variables, working map and tables
 │       └── sprites.asm    palette data and pixel art
+├── docs/                  browser build (index.html, mario.jsdos) and level 2 screenshots
 ├── tests/                 test reports and screenshots
 └── build.bat              one-step Windows build script
 ```
@@ -285,7 +312,7 @@ These features were added or changed:
 
 ## Known limitations
 
-- **Single level.** Only World 1-1 is included.
+- **Two levels.** World 1-1 and World 1-2 are included. There is no World 1-3 or later.
 - **Left Shift only.** Right Shift does not work as the run key.
 - **Stone at the flagpole base.** A low grab needs a small jump.
 - **Emulator tested.** The game is tuned for DOSBox. Real hardware may differ in timing and sound.
