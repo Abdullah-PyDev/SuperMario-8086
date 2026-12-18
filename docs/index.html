@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Super Mario Bros 8086: play it in your browser</title>
+  <meta name="description" content="A complete two-level platformer written in 16-bit 8086 assembly for DOS. Play it in your browser, no install needed.">
+  <meta name="theme-color" content="#101838">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Super Mario Bros 8086">
+  <meta property="og:description" content="A two-level platformer in 26 KB of hand-written 8086 assembly. Play it in your browser.">
+  <meta property="og:url" content="https://abdullah-pydev.github.io/SuperMario-8086/">
+  <meta property="og:image" content="https://abdullah-pydev.github.io/SuperMario-8086/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23101838' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23DCBC4C' d='M6 1h4v1h2v1h1v10h-1v1h-2v1H6v-1H4v-1H3V3h1V2h2z'/%3E%3Cpath fill='%23EC9414' d='M9 3h2v10H9z'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://v8.js-dos.com/latest/js-dos.js"></script>
+  <link rel="stylesheet" href="https://v8.js-dos.com/latest/js-dos.css">
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --navy: #101838;
+      --deep: #0a1026;
+      --ink: #040404;
+      --gold: #dcbc4c;
+      --orange: #ec9414;
+      --sky: #5c94fc;
+      --red: #f43434;
+      --text: #e8ecff;
+      --muted: #a3aedb;
+      --line: #2a3566;
+      --pixel: "Pixelify Sans", "Press Start 2P", ui-monospace, "Courier New", monospace;
+      --body: "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--deep); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--deep);
+      color: var(--text);
+      font: 400 1.0625rem/1.6 var(--body);
+    }
+    a { color: var(--sky); text-underline-offset: 3px; }
+    a:hover { color: #9dbcff; }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 2px; }
+    .wrap { width: min(1120px, 100% - 32px); margin-inline: auto; }
+
+    /* Header styled like the game's own HUD, with real facts about the build */
+    .hud {
+      background: var(--navy);
+      border-bottom: 2px solid #d4d4d4;
+    }
+    .hud dl {
+      margin: 0;
+      padding: 12px 0 10px;
+      display: grid;
+      grid-template-columns: repeat(4, auto);
+      justify-content: space-between;
+      gap: 8px 24px;
+    }
+    .hud dt { color: var(--muted); font-size: .8125rem; line-height: 1.2; }
+    .hud dd {
+      margin: 2px 0 0;
+      font: 700 1.375rem/1.1 var(--pixel);
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .hud dd.gold { color: var(--gold); }
+
+    /* Title treatment mirrors the game's title screen: red with a hard black shadow */
+    .intro { padding: 32px 0 24px; }
+    h1 {
+      margin: 0;
+      font: 700 clamp(2.25rem, 6.5vw, 4.25rem)/1 var(--pixel);
+      color: var(--red);
+      text-shadow: 4px 4px 0 var(--ink);
+      letter-spacing: .01em;
+    }
+    .intro p {
+      margin: 18px 0 0;
+      max-width: 56ch;
+      font-size: 1.1875rem;
+      color: var(--text);
+    }
+
+    /* The game window, framed the way the game frames its own panels */
+    .stage { padding: 14px 0 8px; }
+    .frame {
+      width: min(100%, max(640px, calc((100svh - 330px) * 1.6)), 1000px);
+      margin: 0 auto;
+      padding: 0;
+      background: var(--ink);
+      box-shadow:
+        0 0 0 4px var(--ink),
+        0 0 0 8px var(--gold),
+        0 0 0 12px var(--ink),
+        0 24px 48px 12px rgba(0, 0, 0, .45);
+    }
+    #dos { width: 100%; aspect-ratio: 8 / 5; background: var(--ink); }
+    .nojs { display: none; padding: 48px 24px; text-align: center; color: var(--muted); }
+    .failed #dos { display: none; }
+    .failed .nojs { display: block; }
+
+    .status {
+      width: min(100%, 1000px);
+      margin: 28px auto 0;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .status .dot { width: 10px; height: 10px; flex: none; background: var(--gold); box-shadow: 0 0 0 2px var(--ink); }
+    .is-active .status { color: var(--text); }
+    .is-active .status .dot { background: #5cd05c; }
+
+    .touch-note {
+      display: none;
+      width: min(100%, 1000px);
+      margin: 16px auto 0;
+      padding: 12px 16px;
+      border: 2px solid var(--orange);
+      background: rgba(236, 148, 20, .1);
+      color: var(--text);
+    }
+    @media (pointer: coarse) { .touch-note { display: block; } }
+
+    /* Controls */
+    .controls { padding: 36px 0 12px; }
+    h2 { margin: 0 0 18px; font: 700 1.5rem/1.2 var(--pixel); color: var(--gold); }
+    .keys {
+      list-style: none; margin: 0; padding: 0;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 24px;
+    }
+    .keys li { display: flex; align-items: center; gap: 12px; }
+    .keys .caps { display: flex; gap: 6px; flex: none; }
+    kbd {
+      min-width: 2.4rem; height: 2.4rem; padding: 0 .6rem;
+      display: inline-flex; align-items: center; justify-content: center;
+      font: 700 .9375rem/1 var(--body);
+      color: var(--text);
+      background: #232d5c;
+      border: 2px solid var(--ink);
+      border-bottom-width: 5px;
+      border-radius: 4px;
+    }
+
+    /* About */
+    .about {
+      margin-top: 36px;
+      padding: 36px 0 56px;
+      border-top: 2px solid var(--line);
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px 56px;
+    }
+    .about p { margin: 0 0 14px; max-width: 62ch; color: var(--text); }
+    .about p:last-child { margin-bottom: 0; }
+    .links { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; align-content: start; }
+    .links a {
+      display: block;
+      padding: 12px 16px;
+      color: var(--text);
+      text-decoration: none;
+      background: var(--navy);
+      border: 2px solid var(--line);
+      border-left: 6px solid var(--gold);
+    }
+    .links a:hover { background: #18214a; border-color: var(--gold); color: #fff; }
+    .links small { display: block; color: var(--muted); font-size: .875rem; }
+
+    footer { padding: 0 0 40px; color: var(--muted); font-size: .875rem; }
+    footer p { margin: 0; max-width: 70ch; }
+
+    @media (max-width: 760px) {
+      .hud dl { grid-template-columns: repeat(2, auto); justify-content: start; gap: 12px 40px; }
+      .about { grid-template-columns: 1fr; }
+      .intro { padding-top: 28px; }
+    }
+    @media (max-width: 440px) {
+      .frame { box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--gold), 0 0 0 9px var(--ink); margin-block: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hud">
+    <div class="wrap">
+      <dl aria-label="About this build">
+        <div><dt>Program size</dt><dd class="gold"><span id="bytes">26,451</span> bytes</dd></div>
+        <div><dt>Levels</dt><dd>2</dd></div>
+        <div><dt>Processor</dt><dd>Intel 8086</dd></div>
+        <div><dt>Screen</dt><dd>320 &times; 200</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <main class="wrap" id="app">
+    <section class="intro">
+      <h1>Super Mario Bros 8086</h1>
+      <p>A complete platformer written in 16-bit assembly for DOS, running here in your browser. Press play, hit Enter on the title menu, and go.</p>
+    </section>
+
+    <section class="stage" aria-label="Game">
+      <div class="frame">
+        <div id="dos" tabindex="-1"></div>
+        <div class="nojs" role="alert">The game could not load. Check your connection and reload, or <a href="https://github.com/Abdullah-PyDev/SuperMario-8086">get the source on GitHub</a>.</div>
+      </div>
+      <div class="status" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="status-text">Press the play button to load the game.</span>
+      </div>
+      <p class="touch-note">This game needs a keyboard. Open this page on a laptop or desktop to play.</p>
+    </section>
+
+    <section class="controls" aria-labelledby="controls-h">
+      <h2 id="controls-h">Controls</h2>
+      <ul class="keys">
+        <li><span class="caps"><kbd aria-label="Left arrow">&larr;</kbd><kbd aria-label="Right arrow">&rarr;</kbd></span> Walk</li>
+        <li><span class="caps"><kbd>Shift</kbd></span> Run faster</li>
+        <li><span class="caps"><kbd>Space</kbd></span> Jump. Hold for a higher jump</li>
+        <li><span class="caps"><kbd>P</kbd></span> Pause</li>
+        <li><span class="caps"><kbd aria-label="Up arrow">&uarr;</kbd><kbd aria-label="Down arrow">&darr;</kbd><kbd>Enter</kbd></span> Menus</li>
+        <li><span class="caps"><kbd>Esc</kbd></span> Back</li>
+      </ul>
+    </section>
+
+    <section class="about" aria-labelledby="about-h">
+      <div>
+        <h2 id="about-h">How it&rsquo;s built</h2>
+        <p>The whole game is one 26 KB DOS program. There is no game engine and no library. Tile maps, scrolling, physics, enemy behaviour, sound and the keyboard and timer interrupts are all hand-written in NASM assembly for the original 8086 instruction set.</p>
+        <p>World 1-1 recreates the classic opener. World 1-2 adds pits, pipes and Koopas patrolling floating platforms. Clear a level and your score, coins and lives carry over.</p>
+      </div>
+      <ul class="links">
+        <li><a href="https://github.com/Abdullah-PyDev/SuperMario-8086">Read the source code<small>github.com/Abdullah-PyDev/SuperMario-8086</small></a></li>
+        <li><a href="https://github.com/Abdullah-PyDev/SuperMario-8086#readme">Project write-up<small>Architecture, controls and test results</small></a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Made by Abdullah Shafiq and Nawal Ali. An unofficial fan project for learning. Mario and related characters belong to Nintendo.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var app = document.getElementById("app");
+      var screen = document.getElementById("dos");
+      var statusText = document.getElementById("status-text");
+      var frame = document.querySelector(".frame");
+
+      if (typeof Dos === "function") {
+        try { Dos(screen, { url: "mario.jsdos" }); } catch (e) { frame.classList.add("failed"); }
+      } else {
+        frame.classList.add("failed");
+        statusText.textContent = "The emulator did not load.";
+      }
+
+      // Tell people when the game has their keyboard.
+      document.addEventListener("pointerdown", function (e) {
+        var on = screen.contains(e.target);
+        app.classList.toggle("is-active", on);
+        statusText.textContent = on
+          ? "Game loaded. Press Enter on the title menu to start."
+          : "Press the play button to load the game.";
+      });
+
+      // One moment on load: the size ticks up like a score.
+      var out = document.getElementById("bytes");
+      var target = 26451;
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduce && out) {
+        var t0 = null, dur = 1100;
+        out.textContent = "0";
+        requestAnimationFrame(function step(t) {
+          if (t0 === null) t0 = t;
+          var p = Math.min((t - t0) / dur, 1);
+          var eased = 1 - Math.pow(1 - p, 3);
+          out.textContent = Math.round(target * eased).toLocaleString("en-US");
+          if (p < 1) requestAnimationFrame(step);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
