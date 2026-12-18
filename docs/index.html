@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Super Mario 8086 - play in your browser</title>
+  <script src="https://v8.js-dos.com/latest/js-dos.js"></script>
+  <link rel="stylesheet" href="https://v8.js-dos.com/latest/js-dos.css">
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; color: #ddd; font-family: sans-serif; }
+    #wrap { display: flex; flex-direction: column; height: 100%; }
+    #dos { flex: 1; min-height: 0; }
+    #bar { padding: 6px 12px; font-size: 14px; background: #111; text-align: center; }
+    #bar a { color: #8cf; }
+  </style>
+</head>
+<body>
+  <div id="wrap">
+    <div id="bar">Click the game once, then use: Arrows = move, Shift = run, Space = jump, P = pause.
+      &middot; <a href="https://github.com/Abdullah-PyDev/SuperMario-8086">Source on GitHub</a></div>
+    <div id="dos"></div>
+  </div>
+  <script>
+    Dos(document.getElementById("dos"), { url: "mario.jsdos" });
+  </script>
+</body>
+</html>
